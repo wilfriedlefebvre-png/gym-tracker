@@ -1732,29 +1732,40 @@ export default function Page() {
                   <option value="mi">mi</option>
                 </select>
               )}
-              {progression && !useTimeMode && progression.suggestedSets != null && sets === "" && (
+              {typeof progression?.suggestedDistance === "number" && (
 
                 <button
 
-                  style={{...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto"}}
+                  style={{ ...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto" }}
 
-                  onClick={() => setSets(String(progression.suggestedSets))}
+                  onClick={() => {
 
-                  title={`Suggested: ${progression.suggestedSets} sets`}>
+                    const m = progression!.suggestedDistance as number; // safe after the typeof check
 
-                  → {progression.suggestedSets}
+                    setDistance(String(Math.round(convertDistanceFromMeters(m, distanceUnit))));
+
+                  }}
+
+                  title={() => {
+
+                    const m = progression!.suggestedDistance as number;
+
+                    return `Suggested: ${Math.round(convertDistanceFromMeters(m, distanceUnit))} ${distanceUnit}`;
+
+                  }()}
+
+                >
+
+                  {(() => {
+
+                    const m = progression!.suggestedDistance as number;
+
+                    return <>→ {Math.round(convertDistanceFromMeters(m, distanceUnit))}{distanceUnit}</>;
+
+                  })()}
 
                 </button>
 
-              )}
-
-              {progression && useTimeMode && progression.suggestedDistance != null && distance === "" && (
-                <button
-                  style={{...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto"}}
-                  onClick={() => setDistance(String(Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))))}
-                  title={`Suggested: ${Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))} ${distanceUnit}`}>
-                  → {Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))}{distanceUnit}
-                </button>
               )}
 
             </div>
