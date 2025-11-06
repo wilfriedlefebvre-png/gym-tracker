@@ -619,7 +619,7 @@ export default function Page() {
       : null;
 
     const logsWithReps = exerciseLogs.filter(l => l.reps != null);
-    const totalSetsWithReps = logsWithReps.reduce((sum, log) => sum + log.sets, 0);
+    const totalSetsWithReps = logsWithReps.reduce((sum, log) => sum + (log.sets || 0), 0);
     const avgReps = logsWithReps.length > 0 && totalSetsWithReps > 0
 
       ? totalReps / totalSetsWithReps
