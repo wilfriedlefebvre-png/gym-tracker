@@ -536,8 +536,6 @@ export default function Page() {
 
   const last = useMemo(() => findLast(logs, exercise), [logs, exercise]);
 
-  const progression = useMemo(() => calculateProgression(last, useTimeMode), [last, useTimeMode]);
-
 
 
   /** Auto-detect time/reps mode based on last log */
@@ -1066,45 +1064,6 @@ export default function Page() {
 
 
 
-  function applyProgression() {
-
-    if (!progression) return;
-
-    if (progression.suggestedTime != null && progression.suggestedDistance != null) {
-
-      // Time mode: apply distance and time progression
-
-      setDistance(String(progression.suggestedDistance));
-
-      setTime(String(progression.suggestedTime));
-
-      setSets("");
-
-      setReps("");
-
-    } else if (progression.suggestedReps != null && progression.suggestedSets != null) {
-
-      // Reps mode: apply sets and reps progression
-
-      setSets(String(progression.suggestedSets));
-
-      setReps(String(progression.suggestedReps));
-
-      setDistance("");
-
-      setTime("");
-
-    }
-
-    // Keep weight the same
-
-    if (last && last.weight != null) {
-
-      setWeight(String(last.weight));
-
-    }
-
-  }
 
 
 
@@ -1732,41 +1691,6 @@ export default function Page() {
                   <option value="mi">mi</option>
                 </select>
               )}
-              {typeof progression?.suggestedDistance === "number" && (
-
-                <button
-
-                  style={{ ...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto" }}
-
-                  onClick={() => {
-
-                    const m = progression!.suggestedDistance as number; // safe after the typeof check
-
-                    setDistance(String(Math.round(convertDistanceFromMeters(m, distanceUnit))));
-
-                  }}
-
-                  title={() => {
-
-                    const m = progression!.suggestedDistance as number;
-
-                    return `Suggested: ${Math.round(convertDistanceFromMeters(m, distanceUnit))} ${distanceUnit}`;
-
-                  }()}
-
-                >
-
-                  {(() => {
-
-                    const m = progression!.suggestedDistance as number;
-
-                    return <>→ {Math.round(convertDistanceFromMeters(m, distanceUnit))}{distanceUnit}</>;
-
-                  })()}
-
-                </button>
-
-              )}
 
             </div>
 
@@ -1782,7 +1706,7 @@ export default function Page() {
 
                 step="0.1"
 
-                placeholder={progression?.suggestedDistance ? `Suggested: ${Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))} ${distanceUnit}` : `e.g., ${distanceUnit === 'm' ? '1000' : distanceUnit === 'km' ? '1' : '0.62'}`}
+                placeholder={`e.g., ${distanceUnit === 'm' ? '1000' : distanceUnit === 'km' ? '1' : '0.62'}`}
 
                 value={distance}
 
@@ -1802,7 +1726,7 @@ export default function Page() {
 
                 inputMode="numeric"
 
-                placeholder={progression?.suggestedSets ? `Suggested: ${progression.suggestedSets}` : "e.g., 3"}
+                placeholder="e.g., 3"
 
                 value={sets}
 
@@ -1859,30 +1783,6 @@ export default function Page() {
 
     </div>
 
-              {progression && !useTimeMode && progression.suggestedReps != null && reps === "" && (
-
-                <button
-
-                  style={{...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto"}}
-
-                  onClick={() => setReps(String(progression.suggestedReps))}
-
-                  title={`Suggested: ${progression.suggestedReps} reps (+1 from last)`}>
-
-                  → {progression.suggestedReps}
-
-                </button>
-
-              )}
-
-              {progression && useTimeMode && progression.suggestedTime != null && time === "" && (
-                <button
-                  style={{...btnGhost, padding: "4px 8px", fontSize: 11, minWidth: "auto"}}
-                  onClick={() => setTime(String(Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))))}
-                  title={`Suggested: ${Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))} ${timeUnit} (+10s from last)`}>
-                  → {Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))} {timeUnit}
-                </button>
-              )}
 
             </div>
 
@@ -1896,7 +1796,7 @@ export default function Page() {
 
                 inputMode="numeric"
 
-                placeholder={progression && progression.suggestedTime ? `Suggested: ${Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))} ${timeUnit} (+10s)` : `e.g., ${timeUnit === 'sec' ? '60' : timeUnit === 'min' ? '1' : '0.25'} (${timeUnit})`}
+                placeholder={`e.g., ${timeUnit === 'sec' ? '60' : timeUnit === 'min' ? '1' : '0.25'} (${timeUnit})`}
 
                 value={time}
 
@@ -1914,7 +1814,7 @@ export default function Page() {
 
                 inputMode="numeric"
 
-                placeholder={progression && progression.suggestedReps ? `Suggested: ${progression.suggestedReps} (+1)` : "e.g., 8"}
+                placeholder="e.g., 8"
 
                 value={reps}
 
@@ -2047,22 +1947,6 @@ export default function Page() {
               <div style={{display: "flex", gap: 4, marginLeft: 8}}>
 
                 <button style={{...btnGhost, padding:"4px 8px"}} onClick={copyLast} title="Copy last values">Copy</button>
-
-                {progression && (
-
-                  <button 
-
-                    style={{...btn, padding:"4px 8px", fontSize: 11}} 
-
-                    onClick={applyProgression}
-
-                    title={progression.suggestedTime && progression.suggestedDistance ? `Apply progression: ${Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))}${distanceUnit} × ${Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))} ${timeUnit} (+10s)` : progression.suggestedReps && progression.suggestedSets ? `Apply progression: ${progression.suggestedSets} sets × ${progression.suggestedReps} reps (+1)` : ""}>
-
-                    → {progression.suggestedDistance != null ? `${Math.round(convertDistanceFromMeters(progression.suggestedDistance, distanceUnit))}${distanceUnit}` : progression.suggestedSets != null ? `${progression.suggestedSets}×` : ""}{progression.suggestedTime ? ` ${Math.round(convertTimeFromSeconds(progression.suggestedTime, timeUnit))} ${timeUnit}` : progression.suggestedReps}
-
-                  </button>
-
-                )}
 
               </div>
 
